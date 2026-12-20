@@ -15,13 +15,15 @@ const Object = struct {
     data: union(ObjTyp) {
         integer: i32,
         pair: struct {
-            first: *Object,
+            first: ?*Object,
 
-            second: *Object,
+            second: ?*Object,
         },
     },
 
-    pub fn mark(obj: *Object) !void {
+    pub fn mark(objs: ?*Object) !void {
+        const obj = objs orelse return;
+
         if (obj.marked == 1) return;
 
         switch (obj.data) {
@@ -49,7 +51,7 @@ pub fn newObject(allocator: std.mem.Allocator, vm: *VM, Otype: ObjTyp) !*Object 
         .pair => {
             object.* = .{
                 .data = .{
-                    .pair = .{ .first = undefined, .second = undefined },
+                    .pair = .{ .first = null, .second = null },
                 },
             };
         },
